@@ -3,6 +3,7 @@ package com.manasa.smarthire.controller;
 import com.manasa.smarthire.dto.response.JobResponse;
 import com.manasa.smarthire.entity.JobApplication;
 import com.manasa.smarthire.repository.JobApplicationRepository;
+import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -18,7 +19,7 @@ public class JobApplicationController {
     }
 
     @PostMapping
-    public JobResponse createJob(@RequestBody JobApplication job) {
+    public JobResponse createJob(@Valid @RequestBody JobApplication job){
         JobApplication saved = repository.save(job);
         return mapToResponse(saved);
     }
