@@ -1,5 +1,6 @@
 package com.manasa.smarthire.controller;
 
+import com.manasa.smarthire.dto.response.JobResponse;
 import com.manasa.smarthire.entity.JobApplication;
 import com.manasa.smarthire.repository.JobApplicationRepository;
 import org.springframework.web.bind.annotation.*;
@@ -17,27 +18,42 @@ public class JobApplicationController {
     }
 
     @PostMapping
-    public JobApplication createJob(@RequestBody JobApplication job) {
-        return repository.save(job);
+    public JobResponse createJob(@RequestBody JobApplication job) {
+        JobApplication saved = repository.save(job);
+        return mapToResponse(saved);
     }
 
     @GetMapping
-    public List<JobApplication> getAllJobs() {
-        return repository.findAll();
+    public List<JobResponse> getAllJobs() {
+        return repository.findAll()
+                .stream()
+                .map(this::mapToResponse)
+                .toList();
     }
 
     @PutMapping("/{id}/status")
-    public JobApplication updateJobStatus(@PathVariable Long id, @RequestParam String status) {
+    public JobResponse updateJobStatus(@PathVariable Long id, @RequestParam String status) {
         JobApplication job = repository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Job not found"));
 
         job.setStatus(com.manasa.smarthire.entity.ApplicationStatus.valueOf(status.toUpperCase()));
-        return repository.save(job);
+        return mapToResponse(repository.save(job));
     }
 
     @DeleteMapping("/{id}")
     public String deleteJob(@PathVariable Long id) {
         repository.deleteById(id);
         return "Job deleted successfully";
+    }
+
+    private JobResponse mapToResponse(JobApplication job) {
+        return new JobResponse(
+                job.getId(),
+                job.getCompanyName(),
+                job.getJobTitle(),
+                job.getStatus(),
+                job.getDateApplied(),
+                job.getApplicationLink()
+        );
     }
 }
