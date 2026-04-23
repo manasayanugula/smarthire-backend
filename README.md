@@ -48,3 +48,8 @@ A Spring Boot backend application for managing job applications.
 ## 📖 Notes
 - Uses in-memory database (data resets on restart)
 - Designed as backend-only application (can be extended with frontend)
+
+## 🚧 Future Improvements
+- Add authentication using Spring Security (JWT)
+- Deploy application on AWS (EC2 / Docker)
+- Integrate frontend (React)
