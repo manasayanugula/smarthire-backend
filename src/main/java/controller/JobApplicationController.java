@@ -1,5 +1,6 @@
 package com.manasa.smarthire.controller;
 
+import com.manasa.smarthire.exception.JobNotFoundException;
 import com.manasa.smarthire.dto.response.JobResponse;
 import com.manasa.smarthire.entity.JobApplication;
 import com.manasa.smarthire.repository.JobApplicationRepository;
@@ -35,10 +36,11 @@ public class JobApplicationController {
     @PutMapping("/{id}/status")
     public JobResponse updateJobStatus(@PathVariable Long id, @RequestParam String status) {
         JobApplication job = repository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Job not found"));
+                .orElseThrow(() -> new JobNotFoundException("Job not found with id: " + id));
 
         job.setStatus(com.manasa.smarthire.entity.ApplicationStatus.valueOf(status.toUpperCase()));
         return mapToResponse(repository.save(job));
+
     }
 
     @DeleteMapping("/{id}")
