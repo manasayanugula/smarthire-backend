@@ -1,5 +1,7 @@
 package com.manasa.smarthire.exception;
 
+import jakarta.servlet.http.HttpServletRequest;
+import java.time.LocalDateTime;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -24,11 +26,17 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(JobNotFoundException.class)
-    public ResponseEntity<Map<String, Object>> handleJobNotFound(JobNotFoundException ex) {
-        Map<String, Object> error = new LinkedHashMap<>();
-        error.put("status", 404);
-        error.put("error", "Not Found");
-        error.put("message", ex.getMessage());
+    public ResponseEntity<ErrorResponse> handleJobNotFound(
+            JobNotFoundException ex,
+            HttpServletRequest request
+    ) {
+        ErrorResponse error = new ErrorResponse(
+                LocalDateTime.now().toString(),
+                404,
+                "Not Found",
+                ex.getMessage(),
+                request.getRequestURI()
+        );
 
         return new ResponseEntity<>(error, HttpStatus.NOT_FOUND);
     }
